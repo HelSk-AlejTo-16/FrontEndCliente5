@@ -8,8 +8,11 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.Collections;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -210,6 +214,25 @@ class GestorRamasTest {
                 .content("{\"correo_electronico\":\"a@a.com\",\"contrasena\":\"x\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.mensaje").value("Credenciales incorrectas"));
+    }
+
+    @Test
+    @DisplayName("Login exitoso no reenvía cabeceras hop-by-hop Transfer-Encoding del Backend")
+    void testVerificarLoginNoReenviaCabeceraTransferEncoding() throws Exception {
+        HttpHeaders upstreamHeaders = new HttpHeaders();
+        upstreamHeaders.add(HttpHeaders.TRANSFER_ENCODING, "chunked");
+        ResponseEntity<Object> upstream = new ResponseEntity<>(
+                Collections.singletonMap("nombre", "Fulano"), upstreamHeaders, HttpStatus.OK);
+
+        when(restTemplate.postForEntity(eq("http://localhost:8081/getUsuarioLogin"), any(), eq(Object.class)))
+                .thenReturn(upstream);
+
+        mockMvc.perform(post("/verificarLogin")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"correo_electronico\":\"fulano@gmail.com\",\"contrasena\":\"Pass123\"}"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist(HttpHeaders.TRANSFER_ENCODING))
+                .andExpect(jsonPath("$.nombre").value("Fulano"));
     }
 
     // ---------------------- Respuestas nulas del API ----------------------

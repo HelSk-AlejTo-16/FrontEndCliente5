@@ -186,13 +186,17 @@ public class GestorController {
 	}
 	
 	
+	private ResponseEntity<Object> copiarSinCabecerasProxy(ResponseEntity<Object> response) {
+		return ResponseEntity.status(response.getStatusCode()).body(response.getBody());
+	}
+
 	@PostMapping("/verificarLogin")
 	public ResponseEntity<Object> verificarUsuario(@RequestBody Usuario paramUser) {
 		String urlservicebd = backendUrl + "/getUsuarioLogin";
 		RestTemplate template = getRestTemplate();
 		try {
 			ResponseEntity<Object> response = template.postForEntity(urlservicebd, paramUser, Object.class);
-			return response;
+			return copiarSinCabecerasProxy(response);
 		} catch (HttpStatusCodeException ex) {
 			String errorBody = ex.getResponseBodyAsString();
 			if (errorBody == null || errorBody.trim().isEmpty()) {
@@ -315,7 +319,7 @@ public class GestorController {
 		String urlservicebd = backendUrl + "/addComentario";
 		try {
 			ResponseEntity<Object> response = template.postForEntity(urlservicebd, comentarios, Object.class); 
-			return response;
+			return copiarSinCabecerasProxy(response);
 		} catch (HttpStatusCodeException ex) {
 			return ResponseEntity.status(ex.getStatusCode())
 					.contentType(MediaType.APPLICATION_JSON)
@@ -360,7 +364,7 @@ public class GestorController {
 		RestTemplate template = getRestTemplate();
 		try {
 			ResponseEntity<Object> response = template.postForEntity(urlservicebd, paramName, Object.class);
-			return response;
+			return copiarSinCabecerasProxy(response);
 		} catch (HttpStatusCodeException ex) {
 			return ResponseEntity.status(ex.getStatusCode())
 					.contentType(MediaType.APPLICATION_JSON)
@@ -376,7 +380,7 @@ public class GestorController {
 		RestTemplate template = getRestTemplate();
 		try {
 			ResponseEntity<Object> response = template.postForEntity(urlservicebd, paramDatos, Object.class);
-			return response;
+			return copiarSinCabecerasProxy(response);
 		} catch (HttpStatusCodeException ex) {
 			return ResponseEntity.status(ex.getStatusCode())
 					.contentType(MediaType.APPLICATION_JSON)
