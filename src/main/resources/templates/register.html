@@ -41,19 +41,30 @@
             </div>
             <div class="mb-3">
               <label for="exampleInputPassword1" class="form-label">Contrase&ntilde;a</label>
-              <input type="password" class="form-control" id="exampleInputPassword1" th:field="*{contrasena}" required>
+              <input type="password" class="form-control" id="exampleInputPassword1" th:field="*{contrasena}" minlength="6" required>
+              <div class="form-text">M&iacute;nimo 6 caracteres combinando letras y n&uacute;meros.</div>
+              <div class="invalid-feedback">
+                La contrase&ntilde;a debe tener al menos 6 caracteres e incluir letras y n&uacute;meros.
+              </div>
             </div>
             <div class="mb-3">
               <label for="exampleInputRol1" class="form-label">Rol</label>
               <select class="form-select" th:field="*{rol}" required>
-				  <option value="0">Seleccione una opci&oacute;n</option>
+				  <option value="">Seleccione una opci&oacute;n</option>
 				  <option value="Estudiante">Estudiante</option>
 				  <option value="Docente">Docente</option>
 				  <option value="Otro">Otro</option>
 			  </select>
+              <div class="invalid-feedback">
+                Seleccione un rol.
+              </div>
             </div>
             <input type="hidden" id="imagenUsuario" th:field="*{imagen_usuario}">
             <button type="submit" class="btn btn-primary" th:onclick="getRandomColor();">Registrar</button>
+            <div class="form-text mt-2">
+                &iquest;Ya tienes una cuenta?
+                <a th:href="@{/login}">Inicia sesi&oacute;n</a>
+            </div>
           </form>
     </div>
 </body>

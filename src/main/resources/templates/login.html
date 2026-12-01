@@ -82,6 +82,11 @@
     <div class="container m-auto">
         <form class="p-5 bg-light bg-opacity-75 rounded mt-5">
             <h2>Iniciar sesi&oacute;n</h2>
+            <div th:if="${registroExito}" class="alert alert-success" role="alert" th:text="${registroExito}"></div>
+            <div th:if="${registroError}" class="alert alert-danger" role="alert">
+                <span th:text="${registroError}"></span>
+                <a th:href="@{/register}" class="alert-link ms-1">Volver a registrarse</a>
+            </div>
             <div class="mb-3">
               <label for="exampleInputEmail1" class="form-label">Email</label>
               <input type="email" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp">
@@ -92,7 +97,7 @@
               <input type="password" class="form-control" id="exampleInputPassword1">
             </div>
             
-            <button type="button" th:onclick="validarLogin()" class="btn btn-primary">Iniciar sesis&oacute;n</button>
+            <button type="button" th:onclick="validarLogin()" class="btn btn-primary">Iniciar sesi&oacute;n</button>
             <div class="form-text mt-2">
                 ¿No tienes una cuenta? 
                 <a th:href="@{/register}">Crea una</a>

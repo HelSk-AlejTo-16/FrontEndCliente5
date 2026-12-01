@@ -84,20 +84,34 @@ public class GestorController {
 	}
 	
 	@PostMapping("/saveUsuario")
-	public ModelAndView setSaveUsuario(@ModelAttribute Usuario usuario) {
+	public ModelAndView setSaveUsuario(@ModelAttribute Usuario usuario, RedirectAttributes redirectAttributes) {
                    
     	RestTemplate template = getRestTemplate();
     	String urlservicebd = (usuario.getId_usuario() != null && usuario.getId_usuario() > 0)
     			? backendUrl + "/updateUsuario"
     			: backendUrl + "/addUsuario";
     	try {
-    		ResponseEntity<Object> response = template.postForEntity(urlservicebd, usuario, Object.class);
+    		template.postForEntity(urlservicebd, usuario, Object.class);
+    		redirectAttributes.addFlashAttribute("registroExito",
+    				"Cuenta guardada exitosamente. Ya puedes iniciar sesión.");
     	} catch (HttpStatusCodeException ex) {
     		System.out.println("Aviso al guardar usuario: " + ex.getStatusCode());
+    		redirectAttributes.addFlashAttribute("registroError",
+    				construirMensajeErrorRegistro(ex.getStatusCode()));
     	}
 
     	return new ModelAndView("redirect:/login");
 
+	}
+
+	private String construirMensajeErrorRegistro(HttpStatusCode status) {
+		if (status.value() == HttpStatus.CONFLICT.value()) {
+			return "Ya existe una cuenta registrada con ese correo electrónico.";
+		}
+		if (status.value() == HttpStatus.BAD_REQUEST.value()) {
+			return "No se pudo registrar: verifica tu correo y usa una contraseña de al menos 6 caracteres combinando letras y números.";
+		}
+		return "No se pudo completar el registro. Intenta nuevamente.";
 	}
 	
 	@GetMapping("/inicio")

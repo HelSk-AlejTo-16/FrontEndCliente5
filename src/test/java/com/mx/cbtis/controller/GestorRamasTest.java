@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import com.mx.cbtis.modelo.Comentarios;
@@ -90,6 +91,38 @@ class GestorRamasTest {
         mockMvc.perform(post("/saveUsuario").param("nombre", "Ana"))
                 .andExpect(status().is3xxRedirection());
         verify(restTemplate).postForEntity(eq("http://localhost:8081/addUsuario"), any(), eq(Object.class));
+    }
+
+    @Test
+    @DisplayName("Guardar usuario con correo duplicado (409) agrega flash registroError")
+    void testSaveUsuarioCorreoDuplicado() throws Exception {
+        when(restTemplate.postForEntity(eq("http://localhost:8081/addUsuario"), any(), eq(Object.class)))
+                .thenThrow(new HttpClientErrorException(HttpStatus.CONFLICT));
+
+        mockMvc.perform(post("/saveUsuario")
+                .param("nombre", "Ana")
+                .param("correo_electronico", "ana@test.com")
+                .param("contrasena", "abc123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/login"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attributeExists("registroError"));
+    }
+
+    @Test
+    @DisplayName("Guardar usuario con error del servidor (500) agrega flash registroError genérico")
+    void testSaveUsuarioErrorServidor() throws Exception {
+        when(restTemplate.postForEntity(eq("http://localhost:8081/addUsuario"), any(), eq(Object.class)))
+                .thenThrow(new HttpServerErrorException(HttpStatus.INTERNAL_SERVER_ERROR));
+
+        mockMvc.perform(post("/saveUsuario")
+                .param("nombre", "Ana")
+                .param("correo_electronico", "ana@test.com")
+                .param("contrasena", "abc123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/login"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash()
+                        .attributeExists("registroError"));
     }
 
     // ---------------------- saveProyecto ----------------------
